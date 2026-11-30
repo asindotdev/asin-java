@@ -1,6 +1,7 @@
 package dev.asin;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.NullNode;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpTimeoutException;
@@ -45,7 +46,7 @@ public final class AsinClient {
   /** Tasks run at the same time by {@link #batch}. */
   public static final int DEFAULT_CONCURRENCY = 10;
 
-  /** Retries after a network error or a 408, 429, 500, 502, 503 or 504 response. */
+  /** Retries after a network error or a 408, 500, 502, 503 or 504 response. */
   public static final int MAX_RETRIES = 3;
 
   /** Each retry waits this many times longer than the previous one (a Retry-After header wins). */
@@ -57,7 +58,7 @@ public final class AsinClient {
   /** Longest delay between two attempts. */
   public static final Duration MAX_RETRY_DELAY = Duration.ofSeconds(30);
 
-  private static final Set<Integer> RETRYABLE_STATUSES = Set.of(408, 429, 500, 502, 503, 504);
+  private static final Set<Integer> RETRYABLE_STATUSES = Set.of(408, 500, 502, 503, 504);
 
   private static final List<String> ERROR_MESSAGE_KEYS = List.of("error", "message", "error_message", "detail");
 
@@ -178,7 +179,7 @@ public final class AsinClient {
   }
 
   /**
-   * Plan and remaining credits. Your plan, the credits left (monthly allowance and packs), how many products you track and the credits they use per month.
+   * Plan and remaining credits. Your plan, the credits left (monthly allowance and packs), how many products you track and the credits they use per month, the credits each alert email costs, the days of history you can read and, on the free plan, the API and MCP requests…
    *
    * <p>{@code GET /account}
    */
@@ -276,7 +277,7 @@ public final class AsinClient {
   }
 
   /**
-   * Change alerts and checks. Target price, drop alerts, check interval, or pause. Send only what changes.
+   * Change alerts and checks. Target price, drop alerts, check interval, or pause. Send only what changes. On the free plan, alerts (price drop, back in stock, target price) email for the first 5 products added among the active ones with an alert set; the others stay t…
    *
    * <p>{@code PATCH /products/{id}}
    */
@@ -287,6 +288,25 @@ public final class AsinClient {
   /** {@code PATCH /products/{id}} with per-request options. */
   public ApiResponse updateProduct(UpdateProductParams params, RequestOptions options) {
     return call("update_product", params == null ? Map.of() : params.toMap(), options);
+  }
+
+  /**
+   * Remove the target price. {@link #updateProduct} never sends null values; this sends
+   * {@code {"target_price": null}}.
+   *
+   * <p>{@code PATCH /products/{id}}
+   */
+  public ApiResponse clearTargetPrice(String id) {
+    return clearTargetPrice(id, RequestOptions.defaults());
+  }
+
+  /** {@code PATCH /products/{id}} with {@code {"target_price": null}} and per-request options. */
+  public ApiResponse clearTargetPrice(String id, RequestOptions options) {
+    Map<String, Object> params = new LinkedHashMap<>();
+    params.put("id", id);
+    // Not null, so the serializer keeps it; Jackson writes it as a JSON null.
+    params.put("target_price", NullNode.getInstance());
+    return call("update_product", params, options);
   }
 
   private ApiResponse call(String name, Map<String, Object> params, RequestOptions options) {
@@ -450,6 +470,7 @@ public final class AsinClient {
   private static AsinApiException apiException(RawResponse raw) {
     JsonNode body = null;
     String message = null;
+    String code = null;
     try {
       body = Serialization.MAPPER.readTree(raw.body());
     } catch (IOException e) {
@@ -461,6 +482,10 @@ public final class AsinClient {
       if (nested.isTextual()) {
         message = nested.asText();
       }
+      JsonNode nestedCode = body.path("error").path("code");
+      if (nestedCode.isTextual()) {
+        code = nestedCode.asText();
+      }
       for (String key : ERROR_MESSAGE_KEYS) {
         JsonNode value = body.get(key);
         if (value != null && value.isTextual() && !value.asText().isEmpty()) {
@@ -469,7 +494,7 @@ public final class AsinClient {
         }
       }
     }
-    return new AsinApiException(raw, body, message);
+    return new AsinApiException(raw, body, message, code);
   }
 
   /** Builder for {@link AsinClient}. */
@@ -484,7 +509,7 @@ public final class AsinClient {
 
     private Builder() {}
 
-    /** Retries after a network error or a 408/429/5xx response; 0 disables retries. Default 3. */
+    /** Retries after a network error or a 408/5xx response; 0 disables retries. Default 3. */
     public Builder maxRetries(int maxRetries) {
       this.maxRetries = maxRetries;
       return this;

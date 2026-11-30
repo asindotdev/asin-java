@@ -39,7 +39,7 @@ public final class GetProductParams implements AsinParams {
       return this;
     }
 
-    /** History period in days Default: 90. */
+    /** History period in days. The free plan reads the last 30: history_days says which period was returned. Default: 90. */
     public Builder days(Long value) {
       values.put("days", value);
       return this;

@@ -8,13 +8,20 @@ public final class AsinApiException extends AsinException {
   private final transient RawResponse rawResponse;
   private final transient JsonNode responseBody;
   private final String errorMessage;
+  private final String errorCode;
 
   /** Creates the exception. */
   public AsinApiException(RawResponse rawResponse, JsonNode responseBody, String errorMessage) {
+    this(rawResponse, responseBody, errorMessage, null);
+  }
+
+  /** Creates the exception with the API's error code. */
+  public AsinApiException(RawResponse rawResponse, JsonNode responseBody, String errorMessage, String errorCode) {
     super(errorMessage != null ? errorMessage : "Asin API request failed with status " + rawResponse.status() + ".", null);
     this.rawResponse = rawResponse;
     this.responseBody = responseBody;
     this.errorMessage = errorMessage;
+    this.errorCode = errorCode;
   }
 
   /** HTTP status code. */
@@ -25,6 +32,14 @@ public final class AsinApiException extends AsinException {
   /** The "error" (or "message") field of the JSON body, or null. */
   public String errorMessage() {
     return errorMessage;
+  }
+
+  /**
+   * The API's error code ({@code error.code} of the JSON body, such as "insufficient_credits", "not_found" or
+   * "rate_limited"), or null when the body has none.
+   */
+  public String errorCode() {
+    return errorCode;
   }
 
   /** The parsed JSON body, or null when the body is not JSON. */

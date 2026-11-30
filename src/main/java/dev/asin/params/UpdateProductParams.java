@@ -39,7 +39,7 @@ public final class UpdateProductParams implements AsinParams {
       return this;
     }
 
-    /** Email the owner when the price goes at or below this amount. null removes it. */
+    /** Email the owner when the price goes at or below this amount (on the free plan, for the first 5 products with an alert). null removes it. */
     public Builder targetPrice(Number value) {
       values.put("target_price", value);
       return this;
@@ -51,7 +51,7 @@ public final class UpdateProductParams implements AsinParams {
       return this;
     }
 
-    /** Email when the price drops or the product is back in stock */
+    /** Email when the price drops or the product is back in stock (on the free plan, for the first 5 products with an alert) */
     public Builder alertOnDrop(Boolean value) {
       values.put("alert_on_drop", value);
       return this;

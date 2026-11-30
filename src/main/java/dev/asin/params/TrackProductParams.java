@@ -45,7 +45,7 @@ public final class TrackProductParams implements AsinParams {
       return this;
     }
 
-    /** Email the owner when the price goes at or below this amount. null removes it. */
+    /** Email the owner when the price goes at or below this amount (on the free plan, for the first 5 products with an alert). null removes it. */
     public Builder targetPrice(Number value) {
       values.put("target_price", value);
       return this;

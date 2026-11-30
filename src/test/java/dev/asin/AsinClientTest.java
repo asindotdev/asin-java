@@ -114,6 +114,18 @@ class AsinClientTest {
   }
 
   @Test
+  void clearTargetPriceSendsAnExplicitNull() {
+    client.clearTargetPrice("p1");
+    AsinTransport.Request request = transport.requests.get(0);
+    assertEquals("PATCH", request.method());
+    assertEquals("/api/v1/products/p1", request.uri().getRawPath());
+    assertEquals("{\"target_price\":null}", new String(request.body(), StandardCharsets.UTF_8));
+    client.updateProduct(UpdateProductParams.builder().id("p1").targetPrice(null).build());
+    assertEquals("{}", new String(transport.requests.get(1).body(), StandardCharsets.UTF_8));
+    assertThrows(AsinSerializationException.class, () -> client.clearTargetPrice(null));
+  }
+
+  @Test
   void pathParameters() {
     client.request("GET", "/items/{id}", Map.of("id", "a/b c"));
     assertEquals("https://www.asin.dev/api/v1/items/a%2Fb%20c", transport.requests.get(0).uri().toString());
@@ -183,6 +195,7 @@ class AsinClientTest {
     assertEquals(401, error.status());
     assertEquals("Invalid API Key", error.getMessage());
     assertEquals("Invalid API Key", error.responseBody().get("error").asText());
+    assertEquals(null, error.errorCode());
   }
 
   @Test
@@ -217,7 +230,7 @@ class AsinClientTest {
         throw new IOException("reset");
       }
       if (calls[0] == 2) {
-        return new RawResponse(429, Map.of("retry-after", List.of("0"), "content-type", List.of("application/json")), "{}".getBytes(StandardCharsets.UTF_8));
+        return new RawResponse(503, Map.of("retry-after", List.of("0"), "content-type", List.of("application/json")), "{}".getBytes(StandardCharsets.UTF_8));
       }
       return json(200, "{}");
     }).build();
@@ -237,6 +250,9 @@ class AsinClientTest {
     transport.responder = request -> json(500, "{}");
     assertThrows(AsinApiException.class, () -> limited.request("GET", "/account", Map.of(), RequestOptions.builder().maxRetries(0).build()));
     assertEquals(5, transport.requests.size());
+    transport.responder = request -> json(429, "{}");
+    assertThrows(AsinApiException.class, () -> limited.request("GET", "/account", Map.of()));
+    assertEquals(6, transport.requests.size());
   }
 
   @Test
@@ -266,6 +282,7 @@ class AsinClientTest {
         json(402, "{\"error\":{\"code\":\"insufficient_credits\",\"message\":\"No credits left\"}}")).build();
     AsinApiException error = assertThrows(AsinApiException.class, () -> failing.request("GET", "/account", Map.of()));
     assertEquals("No credits left", error.errorMessage());
+    assertEquals("insufficient_credits", error.errorCode());
     client.searchAmazon(SearchAmazonParams.builder().query("wireless earbuds").build());
   }
 
