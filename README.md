@@ -26,14 +26,14 @@ Then add it to your project. Maven:
 <dependency>
   <groupId>dev.asin</groupId>
   <artifactId>asin</artifactId>
-  <version>0.1.0</version>
+  <version>0.2.0</version>
 </dependency>
 ```
 
 Gradle, with `mavenLocal()` in your repositories:
 
 ```kotlin
-implementation("dev.asin:asin:0.1.0")
+implementation("dev.asin:asin:0.2.0")
 ```
 
 ## Get your API key

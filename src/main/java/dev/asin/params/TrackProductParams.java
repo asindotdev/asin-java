@@ -33,7 +33,7 @@ public final class TrackProductParams implements AsinParams {
 
     private Builder() {}
 
-    /** Required. ASIN (B09DFCB66S) or Amazon product link */
+    /** Required. ASIN (B09DFCB66S) or Amazon product link. */
     public Builder product(String value) {
       values.put("product", value);
       return this;

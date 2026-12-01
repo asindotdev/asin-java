@@ -45,7 +45,7 @@ public final class UpdateProductParams implements AsinParams {
       return this;
     }
 
-    /** Minutes between two checks (1440 = daily). Checks faster than daily need a plan or a credit pack: every 60 minutes with a pack or Starter, 30 with Pro, 5 with Business. Default: 1440. */
+    /** Minutes between two checks (1440 = daily). Checks faster than daily need a plan or a credit pack: every 60 minutes with a pack or Starter, 30 with Pro, 5 with Business. */
     public Builder intervalMinutes(Long value) {
       values.put("interval_minutes", value);
       return this;
