@@ -5,7 +5,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>dev.asin</groupId>
   <artifactId>asin</artifactId>
-  <version>0.2.0</version>
+  <version>0.3.0</version>
   <packaging>jar</packaging>
   <name>Asin Java SDK</name>
   <description>Official Java SDK for the Asin Amazon price tracking API.</description>

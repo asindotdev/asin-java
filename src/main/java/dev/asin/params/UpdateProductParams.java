@@ -57,7 +57,7 @@ public final class UpdateProductParams implements AsinParams {
       return this;
     }
 
-    /** Stop checking (and charging) for now; false resumes */
+    /** Stop checking (and charging) for now; false resumes, unless our team paused it (paused_by_team) */
     public Builder paused(Boolean value) {
       values.put("paused", value);
       return this;
